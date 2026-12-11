@@ -1,4 +1,3 @@
-// simulator.cpp - next-event simulation of one CPU
 #include "simulator.h"
 #include <functional>
 #include <iomanip>
@@ -6,7 +5,7 @@
 
 namespace {
 
-//when several events share a time, they are handled in this order
+// when several events share a time, they are handled in this order
 enum EventType { COMPLETION, ARRIVAL, SWITCH_DONE, TIMER };
 
 struct Event {
@@ -22,7 +21,7 @@ struct Event {
 
 typedef std::priority_queue<Event, std::vector<Event>, std::greater<Event> > EventQueue;
 
-//index of the READY process the rule puts first, or -1 if none
+// index of the READY process the rule puts first, or -1 if none
 int pickReady(const std::vector<Process>& jobs, Rule goesFirst) {
 	int best = -1;
 	for (int i = 0; i < static_cast<int>(jobs.size()); ++i) {
@@ -32,10 +31,10 @@ int pickReady(const std::vector<Process>& jobs, Rule goesFirst) {
 	return best;
 }
 
-} //namespace
+} // namespace
 
 Result simulate(std::vector<Process> jobs, Rule goesFirst, bool preemptive) {
-	EventQueue events; //future events, sorted by time
+	EventQueue events; // future events, sorted by time
 	for (int i = 0; i < static_cast<int>(jobs.size()); ++i) {
 		jobs[i].remaining = jobs[i].cpuTime;
 		jobs[i].completion = 0;
@@ -45,13 +44,13 @@ Result simulate(std::vector<Process> jobs, Rule goesFirst, bool preemptive) {
 	}
 
 	int clock = 0;
-	int current = -1;   //process switching in or running (-1 = CPU free)
-	int last = -1;      //last process that had the CPU
-	int runStart = 0;   //when the current process started running
+	int current = -1;   // process switching in or running (-1 = CPU free)
+	int last = -1;      // last process that had the CPU
+	int runStart = 0;   // when the current process started running
 	int switches = 0;
 	int finished = 0;
 	bool timerPending = false;
-	//the COMPLETION event that is still valid for each process (preemption cancels it)
+	// the COMPLETION event that is still valid for each process (preemption cancels it)
 	std::vector<int> due(jobs.size(), -1);
 
 	auto startRunning = [&](int i) {
@@ -66,7 +65,7 @@ Result simulate(std::vector<Process> jobs, Rule goesFirst, bool preemptive) {
 		Event e = events.top();
 		events.pop();
 		if (e.type == COMPLETION && (jobs[e.job].state != RUNNING || due[e.job] != e.time)) continue;
-		clock = e.time; //advance the clock to this event
+		clock = e.time; // advance the clock to this event
 
 		switch (e.type) {
 		case ARRIVAL:
@@ -82,7 +81,7 @@ Result simulate(std::vector<Process> jobs, Rule goesFirst, bool preemptive) {
 			current = -1;
 			++finished;
 			break;
-		case TIMER: //running --> ready
+		case TIMER: // running -> ready
 			timerPending = false;
 			jobs[e.job].remaining -= clock - runStart;
 			jobs[e.job].state = READY;
@@ -90,14 +89,14 @@ Result simulate(std::vector<Process> jobs, Rule goesFirst, bool preemptive) {
 			break;
 		}
 
-		//handle every event at this time before making a decision
+		// handle every event at this time before making a decision
 		if (!events.empty() && events.top().time == clock) continue;
 
-		if (current < 0) { //CPU is free: dispatch
+		if (current < 0) { // CPU is free: dispatch
 			int next = pickReady(jobs, goesFirst);
 			if (next < 0) continue;
 			current = next;
-			if (last >= 0 && last != next) { //context switch
+			if (last >= 0 && last != next) { // context switch
 				++switches;
 				jobs[next].state = SWITCHING;
 				Event done = { clock + SWITCH_TIME, SWITCH_DONE, next };
@@ -108,7 +107,7 @@ Result simulate(std::vector<Process> jobs, Rule goesFirst, bool preemptive) {
 			last = next;
 		}
 
-		//preemptive only: interrupt if a ready process has less CPU time left
+		// preemptive only. Hardwarwe interrupt if a ready process has less CPU time left
 		if (preemptive && !timerPending && current >= 0 && jobs[current].state == RUNNING) {
 			int other = pickReady(jobs, goesFirst);
 			if (other >= 0) {
@@ -123,12 +122,12 @@ Result simulate(std::vector<Process> jobs, Rule goesFirst, bool preemptive) {
 		}
 	}
 
-	Result r;
-	r.jobs = jobs;
-	r.totalTime = clock;
+	Result r; // end of simulate. builds the result
+	r.jobs = jobs; // creates an empty result to fill in
+	r.totalTime = clock; // copies the finished processes into the result
 	r.switches = switches;
-	double wait = 0, execution = 0;
-	for (const auto& j : jobs) {
+	double wait = 0, execution = 0; // the amount of context switches that happened
+	for (const auto& j : jobs) { // all the waiting times and the CPU time used
 		wait += j.completion - j.arrival - j.cpuTime;
 		execution += j.cpuTime;
 	}
@@ -137,6 +136,7 @@ Result simulate(std::vector<Process> jobs, Rule goesFirst, bool preemptive) {
 	return r;
 }
 
+// this whole block puts everything in order to be put into output.txt
 void printResult(std::ostream& out, const std::string& title, const Result& r) {
 	out << std::fixed << std::setprecision(2);
 	out << title << ":\n";
