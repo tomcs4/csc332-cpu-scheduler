@@ -44,7 +44,3 @@ int main(int argc, char* argv[]) {
 	report(file, jobs);
 	return 0;
 }
-// sorry everything got so complicated :(
-// I thought we could just use the 305 lab but there were more requirements 
-// in this one so it was easier to reformat everything.
-// - thomas
