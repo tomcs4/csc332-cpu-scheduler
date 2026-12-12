@@ -70,8 +70,8 @@ Run it from the top folder, where `output.txt` is.
 | Member | Algorithm | Role |
 |---|---|---|
 | Thomas | SRTN | Manager |
-| Ari | SJF | [Data Analyst / Business Analyst] |
-| Arsenii | FCFS | [Data Analyst / Business Analyst] |
+| Ari | SJF | Data Analyst |
+| Arsenii | FCFS | Business Analyst |
 
 ## AI assistance
 
