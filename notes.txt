@@ -1,15 +1,12 @@
-WHY WE HAD TO RESTART:
-
 We kinda had to scrap a lot of the code because of the way it was formatted from 305 vs now. This code runs off of one cpu simulator ENGINE, while our different splices of code describe the behavior of the algorithms. The simulator implements them
 
 I'm not sure how you guys did the 305 lab but when I used mine, I had no consideration of overhead and had the user type the input instead of using an input file.
 We also needed a srtn algo that wasn't required from the lab
 
 apologies
-- Thomas
 
 This new code works by starting with a simulator that has one shared engine that handles events, the clock, context switches and statistics. Each algorithm is a small file that plugs in its own rule for choosing the next process, and a flag for whether it can preempt. Think of it like a tree: the engine is the trunk and each algorithm is a branch
 
 The 305 lab code was like a bunch of little trees growing in the same soil, not one big tree with branches
 
-My original code gave each algorithm its own loop. The new version moves that shared logic into one engine, and each algorithm written by you guys supplies its own rules
+My original code gave each algorithm its own loop. The new version moves that shared logic into one engine, and each algorithm supplies its own rules
